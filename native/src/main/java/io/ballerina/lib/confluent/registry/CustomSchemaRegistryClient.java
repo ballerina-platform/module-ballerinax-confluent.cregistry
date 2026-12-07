@@ -29,11 +29,14 @@ import io.confluent.kafka.schemaregistry.client.rest.exceptions.RestClientExcept
 import org.apache.avro.Schema;
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
 import static io.ballerina.lib.confluent.registry.ModuleUtils.NATIVE_CLIENT;
+import static io.ballerina.lib.confluent.registry.Utils.CLIENT_INIT_ERROR;
 import static io.ballerina.lib.confluent.registry.Utils.CLIENT_INVOCATION_ERROR;
 
 public final class CustomSchemaRegistryClient {
@@ -42,8 +45,13 @@ public final class CustomSchemaRegistryClient {
 
     private CustomSchemaRegistryClient() {}
 
-    public static void generateSchemaRegistryClient(BObject registryClient, BMap<BString, Object> config) {
+    public static Object generateSchemaRegistryClient(BObject registryClient, BMap<BString, Object> config) {
         BString baseUrl = (BString) config.get(ModuleUtils.BASE_URL);
+        String invalidUrl = findInvalidUrl(baseUrl.getValue());
+        if (invalidUrl != null) {
+            return Utils.createError(String.format("Invalid 'baseUrl' '%s': each URL must be an absolute " +
+                    "http or https URL with a host", redactUserInfo(invalidUrl)));
+        }
         long identityMapCapacity = config.getIntValue(ModuleUtils.IDENTITY_MAP_CAPACITY);
         BMap<BString, Object> originals = (BMap<BString, Object>) config.getMapValue(ModuleUtils.ORIGINALS);
         BMap<BString, Object> httpHeaders = (BMap<BString, Object>) config.getMapValue(ModuleUtils.HEADERS);
@@ -60,9 +68,41 @@ public final class CustomSchemaRegistryClient {
                 headers.put(header.getValue(), httpHeaders.get(header).toString());
             }
         }
-        SchemaRegistryClient registry = new CachedSchemaRegistryClient(baseUrl.getValue(), (int) identityMapCapacity,
-                                                                       configurations, headers);
-        registryClient.addNativeData(NATIVE_CLIENT, registry);
+        try {
+            SchemaRegistryClient registry = new CachedSchemaRegistryClient(baseUrl.getValue(),
+                    (int) identityMapCapacity, configurations, headers);
+            registryClient.addNativeData(NATIVE_CLIENT, registry);
+        } catch (RuntimeException e) {
+            return Utils.createError(CLIENT_INIT_ERROR, e);
+        }
+        return null;
+    }
+
+    private static String redactUserInfo(String url) {
+        int at = url.lastIndexOf('@');
+        if (at < 0) {
+            return url;
+        }
+        int schemeEnd = url.indexOf("://");
+        int start = schemeEnd >= 0 && schemeEnd < at ? schemeEnd + 3 : 0;
+        return url.substring(0, start) + "***" + url.substring(at);
+    }
+
+    private static String findInvalidUrl(String baseUrl) {
+        for (String url : baseUrl.split(",", -1)) {
+            String trimmed = url.trim();
+            try {
+                URI uri = new URI(trimmed);
+                String scheme = uri.getScheme();
+                if (scheme == null || uri.getHost() == null
+                        || !(scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))) {
+                    return trimmed;
+                }
+            } catch (URISyntaxException e) {
+                return trimmed;
+            }
+        }
+        return null;
     }
 
     public static Object register(BObject registryClient, BString subject, BString schema) {

@@ -23,11 +23,15 @@ public isolated client class Client {
     #
     # + config - The configurations to be used when initializing the `connector`
     # + return - An `cregistry:Error` if connector initialization failed
-    public isolated function init(*ConnectionConfig config) returns error? {
-        self.generateSchemaRegistryClient(config);
+    public isolated function init(*ConnectionConfig config) returns Error? {
+        int capacity = config.identityMapCapacity;
+        if capacity <= 0 || capacity > int:SIGNED32_MAX_VALUE {
+            return error Error(string `Invalid 'identityMapCapacity' ${capacity}: must be between 1 and ${int:SIGNED32_MAX_VALUE}`);
+        }
+        check self.generateSchemaRegistryClient(config);
     }
 
-    private isolated function generateSchemaRegistryClient(ConnectionConfig cregistry) = @java:Method {
+    private isolated function generateSchemaRegistryClient(ConnectionConfig cregistry) returns Error? = @java:Method {
         'class: "io.ballerina.lib.confluent.registry.CustomSchemaRegistryClient"
     } external;
 

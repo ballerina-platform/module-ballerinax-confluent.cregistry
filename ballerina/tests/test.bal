@@ -85,27 +85,34 @@ public function testGetInvalidSchemaById() returns error? {
     }
 }
 
-@test:Config {}
-public function testInvalidClientInitiation() returns error? {
-    map<json> originals = {};
-    ConnectionConfig ConnectionConfig = {
-        baseUrl: "",
-        identityMapCapacity,
-        originals,
-        headers
-    };
-    Client schemaRegistryClient = check new (ConnectionConfig);
-    string schema = string `
-        {
-            "namespace": "example.avro",
-            "type": "record",
-            "name": "Student",
-            "fields": [
-                {"name": "name", "type": "string"},
-                {"name": "favorite_color", "type": ["string", "null"]}
-            ]
-        }`;
+@test:Config {
+    dataProvider: invalidInitConfigs
+}
+public function testInvalidClientInitiation(ConnectionConfig config, string expectedMessage) returns error? {
+    Client|Error schemaRegistryClient = new (config);
+    if schemaRegistryClient !is Error {
+        test:assertFail("Expected an error when initializing the client");
+    }
+    test:assertEquals(schemaRegistryClient.message(), expectedMessage);
+}
 
-    int|Error registerResult = schemaRegistryClient->register(subject, schema);
-    test:assertTrue(registerResult is Error);
+function invalidInitConfigs() returns map<[ConnectionConfig, string]> => {
+    "emptyUrl": [{baseUrl: ""}, urlError("")],
+    "malformedUrl": [{baseUrl: "not a url ::"}, urlError("not a url ::")],
+    "unsupportedSchemeWithCredentials": [{baseUrl: "ftp://user:p@ss@localhost:8081"}, urlError("ftp://***@localhost:8081")],
+    "invalidUrlInList": [{baseUrl: "http://localhost:8081, bad"}, urlError("bad")],
+    "zeroCapacity": [{baseUrl, identityMapCapacity: 0}, capacityError(0)],
+    "capacityAboveIntRange": [{baseUrl, identityMapCapacity: 2147483648}, capacityError(2147483648)]
+};
+
+isolated function urlError(string url) returns string =>
+    string `Invalid 'baseUrl' '${url}': each URL must be an absolute http or https URL with a host`;
+
+isolated function capacityError(int capacity) returns string =>
+    string `Invalid 'identityMapCapacity' ${capacity}: must be between 1 and 2147483647`;
+
+@test:Config {}
+public function testValidClientInitiation() returns error? {
+    _ = check new Client({baseUrl: "http://localhost:9090/registry, https://localhost:9091/registry"});
+    _ = check new Client({baseUrl, identityMapCapacity: 1});
 }
