@@ -47,7 +47,7 @@ public isolated client class Client {
     # Retrieves a schema from the schema registry by its ID.
     # 
     # + id - The ID of the schema to retrieve
-    # + return - The retrieved schema or an `cregistry:Error` if the schema does not exist
+    # + return - The schema in its canonical form, or a `cregistry:Error` if the schema does not exist
     remote isolated function getSchemaById(int id) returns string|Error = @java:Method {
         'class: "io.ballerina.lib.confluent.registry.CustomSchemaRegistryClient"
     } external;
