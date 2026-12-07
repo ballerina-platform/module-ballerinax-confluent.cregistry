@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+- Update to Ballerina 2201.12.0 (Swan Lake Update 12)
+
 ### Fixed
 - Return a `cregistry:Error` from `Client.init` instead of panicking when `identityMapCapacity` or `baseUrl` is invalid
 - Declare the `jackson-annotations`, `jackson-databind` and `guava` dependencies under the `java21` platform
