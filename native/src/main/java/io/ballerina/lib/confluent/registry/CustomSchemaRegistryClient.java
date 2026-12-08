@@ -47,10 +47,10 @@ public final class CustomSchemaRegistryClient {
 
     public static Object generateSchemaRegistryClient(BObject registryClient, BMap<BString, Object> config) {
         BString baseUrl = (BString) config.get(ModuleUtils.BASE_URL);
-        String invalidUrl = findInvalidUrl(baseUrl.getValue());
-        if (invalidUrl != null) {
-            return Utils.createError(String.format("Invalid 'baseUrl' '%s': each URL must be an absolute " +
-                    "http or https URL with a host", redactUserInfo(invalidUrl)));
+        int invalidUrlPosition = findInvalidUrlPosition(baseUrl.getValue());
+        if (invalidUrlPosition > 0) {
+            return Utils.createError(String.format("Invalid 'baseUrl': URL at position %d must be an absolute " +
+                    "http or https URL with a host", invalidUrlPosition));
         }
         long identityMapCapacity = config.getIntValue(ModuleUtils.IDENTITY_MAP_CAPACITY);
         BMap<BString, Object> originals = (BMap<BString, Object>) config.getMapValue(ModuleUtils.ORIGINALS);
@@ -78,31 +78,21 @@ public final class CustomSchemaRegistryClient {
         return null;
     }
 
-    private static String redactUserInfo(String url) {
-        int at = url.lastIndexOf('@');
-        if (at < 0) {
-            return url;
-        }
-        int schemeEnd = url.indexOf("://");
-        int start = schemeEnd >= 0 && schemeEnd < at ? schemeEnd + 3 : 0;
-        return url.substring(0, start) + "***" + url.substring(at);
-    }
-
-    private static String findInvalidUrl(String baseUrl) {
-        for (String url : baseUrl.split(",", -1)) {
-            String trimmed = url.trim();
+    private static int findInvalidUrlPosition(String baseUrl) {
+        String[] urls = baseUrl.split(",", -1);
+        for (int i = 0; i < urls.length; i++) {
             try {
-                URI uri = new URI(trimmed);
+                URI uri = new URI(urls[i].trim());
                 String scheme = uri.getScheme();
                 if (scheme == null || uri.getHost() == null
                         || !(scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))) {
-                    return trimmed;
+                    return i + 1;
                 }
             } catch (URISyntaxException e) {
-                return trimmed;
+                return i + 1;
             }
         }
-        return null;
+        return 0;
     }
 
     public static Object register(BObject registryClient, BString subject, BString schema) {

@@ -97,16 +97,16 @@ public function testInvalidClientInitiation(ConnectionConfig config, string expe
 }
 
 function invalidInitConfigs() returns map<[ConnectionConfig, string]> => {
-    "emptyUrl": [{baseUrl: ""}, urlError("")],
-    "malformedUrl": [{baseUrl: "not a url ::"}, urlError("not a url ::")],
-    "unsupportedSchemeWithCredentials": [{baseUrl: "ftp://user:p@ss@localhost:8081"}, urlError("ftp://***@localhost:8081")],
-    "invalidUrlInList": [{baseUrl: "http://localhost:8081, bad"}, urlError("bad")],
+    "emptyUrl": [{baseUrl: ""}, urlError(1)],
+    "malformedUrl": [{baseUrl: "not a url ::"}, urlError(1)],
+    "credentialsWithComma": [{baseUrl: "ftp://user:se,cret@localhost:8081"}, urlError(1)],
+    "invalidUrlInList": [{baseUrl: "http://localhost:8081, bad"}, urlError(2)],
     "zeroCapacity": [{baseUrl, identityMapCapacity: 0}, capacityError(0)],
     "capacityAboveIntRange": [{baseUrl, identityMapCapacity: 2147483648}, capacityError(2147483648)]
 };
 
-isolated function urlError(string url) returns string =>
-    string `Invalid 'baseUrl' '${url}': each URL must be an absolute http or https URL with a host`;
+isolated function urlError(int position) returns string =>
+    string `Invalid 'baseUrl': URL at position ${position} must be an absolute http or https URL with a host`;
 
 isolated function capacityError(int capacity) returns string =>
     string `Invalid 'identityMapCapacity' ${capacity}: must be between 1 and 2147483647`;
