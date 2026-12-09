@@ -25,7 +25,7 @@ The conforming implementation of the specification is released and included in t
     * 3.1 [The `getSchemaById` API](#31-the-getschemabyid-api)
 4. [Schema registration](#4-schema-registration)
     * 4.1 [The `register` API](#41-the-register-api)
-5. [The `cregistry:Error` Type](#6-the-cregistryerror-type)
+5. [The `registry:Error` Type](#5-the-registryerror-type)
 
 ## 1. Overview
 
@@ -49,7 +49,7 @@ configurable int identityMapCapacity = ?;
 configurable map<anydata> originals = ?;
 configurable map<string> headers = ?;
 
-cregistry:Client registry = check new ({
+registry:Client schemaRegistryClient = check new ({
     baseUrl,
     identityMapCapacity,
     originals,
@@ -66,7 +66,7 @@ The Confluent Schema Registry module allows fetching a schema from the registry.
 The `getSchemaById` method retrieves a schema from the registry using its ID.
 
 ```ballerina
-string schema = check registry->getSchemaById(10001);
+string schema = check schemaRegistryClient->getSchemaById(10001);
 ```
 
 ## 4. Schema registration
@@ -78,12 +78,12 @@ This section details the process of registering a schema to the registry.
 The `register` method registers a new schema to the registry.
 
 ```ballerina
-int schemaId = check registry->register("subject", "schema");
+int schemaId = check schemaRegistryClient->register("subject", "schema");
 ```
 
-## 5. The `cregistry:Error` Type
+## 5. The `registry:Error` Type
 
-The `cregistry:Error` type represents all the errors related to the Confluent Schema Registry module. This is a subtype of the Ballerina `error<ErrorDetails>` type.
+The `registry:Error` type represents all the errors related to the Confluent Schema Registry module. This is a subtype of the Ballerina `error<ErrorDetails>` type.
 
 ```ballerina
 public type ErrorDetails record {

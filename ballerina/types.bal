@@ -16,9 +16,9 @@
 
 # Provides a set of configurations to control the behaviours when communicating with a schema registry.
 #
-# + baseUrl - The base URL of the schema registry endpoint
-# + identityMapCapacity - Capacity of the schema ID map for a particular subject
-# + originals - Connection configurations required to integrate with the schema registry
+# + baseUrl - The base URL of the schema registry endpoint, or a comma-separated list of URLs for failover
+# + identityMapCapacity - Maximum number of entries kept in the client-side schema and ID caches
+# + originals - Confluent schema registry client properties (e.g. `basic.auth.user.info`), passed as strings
 # + headers - Custom headers to be included in the requests
 public type ConnectionConfig record {|
     string baseUrl;

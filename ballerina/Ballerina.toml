@@ -1,13 +1,13 @@
 [package]
 org = "ballerinax"
-name = "confluent.cregistry"
-version = "0.4.6"
+name = "confluent.registry"
+version = "1.0.0"
 authors = ["Ballerina"]
 keywords = ["Messaging/Schema Registry", "Cost/Freemium", "Vendor/Confluent", "Area/Messaging", "Type/Connector"]
 repository = "https://github.com/ballerina-platform/module-ballerinax-confluent.cregistry"
 icon = "icon.png"
 license = ["Apache-2.0"]
-distribution = "2201.11.0"
+distribution = "2201.12.0"
 
 [platform.java21]
 graalvmCompatible = true
@@ -15,8 +15,8 @@ graalvmCompatible = true
 [[platform.java21.dependency]]
 groupId = "io.ballerina.lib"
 artifactId = "schema-registry-native"
-version = "0.4.6"
-path = "../native/build/libs/confluent.cregistry-native-0.4.6.jar"
+version = "1.0.0"
+path = "../native/build/libs/confluent.registry-native-1.0.0-SNAPSHOT.jar"
 
 [[platform.java21.dependency]]
 groupId = "io.confluent"
@@ -54,19 +54,19 @@ artifactId = "jackson-core"
 version = "2.18.11"
 path = "./lib/jackson-core-2.18.11.jar"
 
-[[platform.java11.dependency]]
+[[platform.java21.dependency]]
 groupId = "com.fasterxml.jackson.core"
 artifactId = "jackson-annotations"
 version = "2.18.11"
 path = "./lib/jackson-annotations-2.18.11.jar"
 
-[[platform.java11.dependency]]
+[[platform.java21.dependency]]
 groupId = "com.fasterxml.jackson.core"
 artifactId = "jackson-databind"
 version = "2.18.11"
 path = "./lib/jackson-databind-2.18.11.jar"
 
-[[platform.java11.dependency]]
+[[platform.java21.dependency]]
 groupId = "com.google.guava"
 artifactId = "guava"
 version = "33.7.2-jre"

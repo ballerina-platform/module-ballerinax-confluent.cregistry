@@ -53,7 +53,7 @@ task testExamples {
 task buildExamples {
     def execHelper = project.objects.newInstance(BallerinaExecHelper)
     gradle.taskGraph.whenReady { graph ->
-        if (graph.hasTask(":confluent.cregistry-examples:test")) {
+        if (graph.hasTask(":confluent.registry-examples:test")) {
             buildExamples.enabled = false
         } else {
             testExamples.enabled = false
@@ -81,5 +81,5 @@ task build {
     dependsOn buildExamples
 }
 
-buildExamples.dependsOn ":confluent.cregistry-ballerina:build"
-testExamples.dependsOn ":confluent.cregistry-ballerina:build"
+buildExamples.dependsOn ":confluent.registry-ballerina:build"
+testExamples.dependsOn ":confluent.registry-ballerina:build"

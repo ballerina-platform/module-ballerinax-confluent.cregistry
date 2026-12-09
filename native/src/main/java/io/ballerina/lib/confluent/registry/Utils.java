@@ -40,11 +40,17 @@ public final class Utils {
     public static final String STATUS = "status";
     public static final String ERROR_CODE = "errorCode";
     public static final String CLIENT_INVOCATION_ERROR = "Schema registry client invocation error";
+    public static final String CLIENT_INIT_ERROR = "Schema registry client initialization error";
 
     public static BError createError(String message, Throwable throwable) {
         BError cause = ErrorCreator.createError(throwable);
         BMap<BString, Object> errorDetails = getErrorDetails(throwable);
         return ErrorCreator.createError(getModule(), ERROR_TYPE, fromString(message), cause, errorDetails);
+    }
+
+    public static BError createError(String message) {
+        return ErrorCreator.createError(getModule(), ERROR_TYPE, fromString(message), null,
+                                        ValueCreator.createRecordValue(getModule(), ERROR_DETAILS));
     }
 
     private static BMap<BString, Object> getErrorDetails(Throwable throwable) {

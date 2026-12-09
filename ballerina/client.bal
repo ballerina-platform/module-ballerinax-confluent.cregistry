@@ -22,12 +22,16 @@ public isolated client class Client {
     # Gets invoked to initialize the `connector`.
     #
     # + config - The configurations to be used when initializing the `connector`
-    # + return - An `cregistry:Error` if connector initialization failed
-    public isolated function init(*ConnectionConfig config) returns error? {
-        self.generateSchemaRegistryClient(config);
+    # + return - A `registry:Error` if connector initialization failed
+    public isolated function init(*ConnectionConfig config) returns Error? {
+        int capacity = config.identityMapCapacity;
+        if capacity <= 0 || capacity > int:SIGNED32_MAX_VALUE {
+            return error Error(string `Invalid 'identityMapCapacity' ${capacity}: must be between 1 and ${int:SIGNED32_MAX_VALUE}`);
+        }
+        check self.generateSchemaRegistryClient(config);
     }
 
-    private isolated function generateSchemaRegistryClient(ConnectionConfig cregistry) = @java:Method {
+    private isolated function generateSchemaRegistryClient(ConnectionConfig config) returns Error? = @java:Method {
         'class: "io.ballerina.lib.confluent.registry.CustomSchemaRegistryClient"
     } external;
 
@@ -35,7 +39,7 @@ public isolated client class Client {
     #
     # + subject - The subject under which the schema should be registered
     # + schema - The Avro schema to be registered
-    # + return - The ID of the registered schema, or an `cregistry:Error` if registration fails
+    # + return - The ID of the registered schema, or a `registry:Error` if registration fails
     remote isolated function register(string subject, string schema) returns int|Error = @java:Method {
         'class: "io.ballerina.lib.confluent.registry.CustomSchemaRegistryClient"
     } external;
@@ -43,7 +47,7 @@ public isolated client class Client {
     # Retrieves a schema from the schema registry by its ID.
     # 
     # + id - The ID of the schema to retrieve
-    # + return - The retrieved schema or an `cregistry:Error` if the schema does not exist
+    # + return - The schema in its canonical form, or a `registry:Error` if the schema does not exist
     remote isolated function getSchemaById(int id) returns string|Error = @java:Method {
         'class: "io.ballerina.lib.confluent.registry.CustomSchemaRegistryClient"
     } external;
