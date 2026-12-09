@@ -41,7 +41,7 @@ plugins {
     id "com.gradle.develocity" version "3.19.2"
 }
 
-def projectName = 'confluent.cregistry'
+def projectName = 'confluent.registry'
 rootProject.name = "ballerinax-${projectName}"
 
 include ":checkstyle"

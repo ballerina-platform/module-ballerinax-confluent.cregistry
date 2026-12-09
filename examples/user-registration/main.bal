@@ -15,7 +15,7 @@
 // under the License.
 
 import ballerina/io;
-import ballerinax/confluent.cregistry;
+import ballerinax/confluent.registry;
 
 configurable string subject = ?;
 configurable string baseUrl = ?;
@@ -24,13 +24,13 @@ configurable map<anydata> originals = ?;
 configurable map<string> headers = ?;
 
 public function main() returns error? {
-    cregistry:ConnectionConfig ConnectionConfig = {
+    registry:ConnectionConfig ConnectionConfig = {
         baseUrl,
         identityMapCapacity,
         originals,
         headers
     };
-    cregistry:Client schemaRegistryClient = check new (ConnectionConfig);
+    registry:Client schemaRegistryClient = check new (ConnectionConfig);
 
     string schema = string `
         {

@@ -17,10 +17,10 @@ To use the Confluent schema registry connector in your Ballerina project, modify
 
 ### Step 1: Import the module
 
-Import the `ballerinax/confluent.cregistry` module into your Ballerina project.
+Import the `ballerinax/confluent.registry` module into your Ballerina project.
 
 ```ballerina
-import ballerinax/confluent.cregistry;
+import ballerinax/confluent.registry;
 ```
 
 ### Step 2: Instantiate a new connector
@@ -32,7 +32,7 @@ configurable string apiSecret = ?;
 configurable string truststorePath = ?;
 configurable string truststorePassword = ?;
 
-cregistry:Client schemaRegistryClient = check new (
+registry:Client schemaRegistryClient = check new (
     baseUrl = schemaRegistryUrl,
     originals = {
       "basic.auth.credentials.source": "USER_INFO",

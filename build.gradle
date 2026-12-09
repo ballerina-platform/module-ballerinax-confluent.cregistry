@@ -68,15 +68,15 @@ allprojects {
 
 if (tasks.names.contains('build')) {
     tasks.named('build') {
-        dependsOn(":confluent.cregistry-native:build")
-        dependsOn(":confluent.cregistry-ballerina:build")
-        dependsOn(':confluent.cregistry-examples:build')
+        dependsOn(":confluent.registry-native:build")
+        dependsOn(":confluent.registry-ballerina:build")
+        dependsOn(':confluent.registry-examples:build')
     }
 } else {
     tasks.register('build') {
-        dependsOn(":confluent.cregistry-native:build")
-        dependsOn(":confluent.cregistry-ballerina:build")
-        dependsOn(':confluent.cregistry-examples:build')
+        dependsOn(":confluent.registry-native:build")
+        dependsOn(":confluent.registry-ballerina:build")
+        dependsOn(':confluent.registry-examples:build')
     }
 }
 

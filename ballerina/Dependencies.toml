@@ -327,7 +327,7 @@ dependencies = [
 [[package]]
 org = "ballerina"
 name = "url"
-version = "2.6.5"
+version = "2.6.6"
 scope = "testOnly"
 dependencies = [
 	{org = "ballerina", name = "jballerina.java"}
@@ -347,7 +347,7 @@ dependencies = [
 
 [[package]]
 org = "ballerinax"
-name = "confluent.cregistry"
+name = "confluent.registry"
 version = "1.0.0"
 dependencies = [
 	{org = "ballerina", name = "http"},
@@ -355,6 +355,6 @@ dependencies = [
 	{org = "ballerina", name = "test"}
 ]
 modules = [
-	{org = "ballerinax", packageName = "confluent.cregistry", moduleName = "confluent.cregistry"}
+	{org = "ballerinax", packageName = "confluent.registry", moduleName = "confluent.registry"}
 ]
 
